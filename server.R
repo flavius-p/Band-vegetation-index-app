@@ -55,8 +55,11 @@ server <- function(input, output, session) {
   res_auth <- secure_server(
     check_credentials = check_credentials(
       db_path,
-      passphrase = key_get("R-shinymanager-key", "obiwankenobi")
-      #passphrase = "RasterManager"
+      passphrase = if (nzchar(Sys.getenv("SHINYMANAGER_PASSPHRASE"))) {
+        Sys.getenv("SHINYMANAGER_PASSPHRASE")          # container / déploiement
+      } else {
+        key_get("R-shinymanager-key", "obiwankenobi")  # RStudio local
+      }
     )
   )
   
@@ -67,7 +70,7 @@ server <- function(input, output, session) {
   
   
   # Define the path to the 'data' folder within the main script's directory
-  main_script_dir <- dirname(rstudioapi::getActiveDocumentContext()$path) # For RStudio
+  main_script_dir <- here()  # dossier du projet : marche dans RStudio ET sous shiny-server
   permanent_folder <- file.path(main_script_dir, "data")
   
   # Ensure the folder exists
@@ -444,7 +447,7 @@ server <- function(input, output, session) {
   })
 
   # Define the path to the 'data' folder within the main script's directory
-  main_script_dir <- dirname(rstudioapi::getActiveDocumentContext()$path) # For RStudio
+  main_script_dir <- here()  # dossier du projet : marche dans RStudio ET sous shiny-server
   permanent_folder <- file.path(main_script_dir, "data")
   
   # Ensure the folder exists
